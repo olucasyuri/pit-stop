@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIT STOP · Portal do Colaborador</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="colaborador.css" />
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="notification-popup" class="notification-popup" role="status" aria-live="polite"></div>
+
+  <div id="modal-login" class="modal-overlay active">
+    <div class="modal-box login-box">
+      <div class="login-logo"><span class="brand-flag">▲</span><span class="login-title">PIT STOP</span></div>
+      <p class="login-sub">Portal do Colaborador</p>
+      <label for="select-colab">Quem é você?</label>
+      <select id="select-colab"><option value="">— selecione seu nome —</option></select>
+      <label id="label-senha" for="input-senha" style="display:none;">Senha</label>
+      <input type="password" id="input-senha" placeholder="Digite sua senha" style="display:none;" autocomplete="current-password" />
+      <label id="label-senha-confirm" for="input-senha-confirm" style="display:none;">Confirmar senha</label>
+      <input type="password" id="input-senha-confirm" placeholder="Confirme sua senha" style="display:none;" autocomplete="new-password" />
+      <button class="btn btn-gold" id="btn-entrar">Entrar no portal</button>
+    </div>
+  </div>
+
+  <div id="modal-solicit" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="modal-solicit-title">Solicitação</h2>
+        <button class="modal-close" id="btn-close-solicit" aria-label="Fechar">✕</button>
+      </div>
+      <div id="modal-solicit-body"></div>
+    </div>
+  </div>
+
+  <nav>
+    <div class="nav-inner">
+      <div class="brand"><span class="brand-flag">▲</span>PIT <span>STOP</span></div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="pausas" role="tab">⏱️ Pausas</button>
+        <button class="tab" data-tab="aniversarios" role="tab">🎂 Aniversários</button>
+        <button class="tab" data-tab="folgas" role="tab">📅 Folgas/Férias</button>
+        <button class="tab" data-tab="avisos" role="tab">🔔 Avisos <span class="badge-count" id="badge-avisos" style="display:none">0</span></button>
+        <button class="tab" data-tab="links" role="tab">🔗 Links</button>
+      </div>
+      <div class="nav-user">
+        <button class="btn notification-bell" type="button" onclick="document.querySelector(`[data-tab='avisos']`).click()">
+          🔔 <span class="badge-count" id="badge-notificacoes" style="display:none">0</span>
+        </button>
+        <span class="avatar" id="nav-avatar">?</span>
+        <span id="nav-nome">Colaborador</span>
+        <button class="btn" id="btn-sair" type="button">Sair</button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="page active" id="page-pausas" role="tabpanel">
+      <div class="section-head"><div><p class="eyebrow">Minha jornada hoje</p><h1>Horários de Pausas</h1><p class="muted" id="pausas-data"></p></div></div>
+      <div id="minha-pausa-wrap"></div>
+      <div id="pausas-list" class="pausas-grid" style="display:none"></div>
+    </section>
+
+    <section class="page" id="page-aniversarios" role="tabpanel">
+      <div class="section-head"><div><p class="eyebrow">Datas especiais</p><h1>Aniversários</h1></div><div class="month-nav" id="month-nav"></div></div>
+      <div id="bday-spotlight"></div>
+      <div class="card"><h2 class="card-title" id="bday-mes-label">Aniversariantes do mês</h2><div id="bday-list" class="bday-grid"></div></div>
+    </section>
+
+    <section class="page" id="page-folgas" role="tabpanel">
+      <div class="section-head">
+        <div><p class="eyebrow">Ausências</p><h1>Folgas e Férias</h1></div>
+        <div class="actions"><button class="btn btn-gold" id="btn-solicitar-folga">+ Solicitar folga</button><button class="btn" id="btn-solicitar-troca">⇄ Trocar horário</button></div>
+      </div>
+      <div class="card" id="minhas-solicit-wrap"><h2 class="card-title">📋 Minhas solicitações</h2><div id="minhas-solicit" class="list"></div></div>
+      <div class="card"><h2 class="card-title">📅 Minhas férias e folgas lançadas pela gestão</h2><div id="folgas-list" class="list"></div></div>
+    </section>
+
+    <section class="page" id="page-avisos" role="tabpanel">
+      <div class="section-head">
+        <div><p class="eyebrow">Central privada</p><h1>Notificações e Avisos</h1><p class="muted">Feedbacks, alterações de pausa, férias e comunicados aparecem aqui em tempo real.</p></div>
+        <div class="actions"><button class="btn" id="btn-marcar-todos">✓ Marcar todos como lido</button></div>
+      </div>
+      <div class="card"><h2 class="card-title">🔔 Minhas notificações</h2><div id="notificacoes-list" class="avisos-stack"></div></div>
+      <div class="card"><h2 class="card-title">📣 Avisos gerais</h2><div id="avisos-list" class="avisos-stack"></div></div>
+    </section>
+
+    <section class="page" id="page-links" role="tabpanel">
+      <div class="section-head"><div><p class="eyebrow">Autoatendimento</p><h1>Links úteis</h1></div></div>
+      <div id="links-grid" class="links-grid"></div>
+    </section>
+  </main>
+
+  <script src="colaborador.js"></script>
+</body>
+</html>
